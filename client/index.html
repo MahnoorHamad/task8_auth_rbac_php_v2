@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Task 8 Auth & RBAC Tester</title>
+</head>
+<body>
+  <h2>Register</h2>
+  <input id="ruser" placeholder="username"/>
+  <input id="rpass" type="password" placeholder="password"/>
+  <select id="rrole">
+    <option value="viewer">Viewer</option>
+    <option value="editor">Editor</option>
+    <option value="admin">Admin</option>
+  </select>
+  <button onclick="register()">Register</button>
+  <h2>Login</h2>
+  <input id="luser" placeholder="username"/>
+  <input id="lpass" type="password" placeholder="password"/>
+  <button onclick="login()">Login</button>
+  <div id="token"></div>
+  <h2>Create Content</h2>
+  <input id="title" placeholder="Title"/>
+  <textarea id="body"></textarea>
+  <button onclick="createContent()">Create</button>
+  <h2>List Content</h2>
+  <button onclick="listContent()">Refresh</button>
+  <pre id="content"></pre>
+<script>
+const API = location.origin + "/task8_auth_rbac_php_v2/api";
+let TOKEN = "";
+
+async function register(){
+  const res = await fetch(API+"/register.php",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({username:ruser.value,password:rpass.value,role:rrole.value})
+  });
+  alert(await res.text());
+}
+async function login(){
+  const res = await fetch(API+"/login.php",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({username:luser.value,password:lpass.value})
+  });
+  const data=await res.json();
+  TOKEN=data.token||"";document.getElementById("token").textContent=TOKEN;
+}
+async function createContent(){
+  const res=await fetch(API+"/content.php",{method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+TOKEN},
+    body:JSON.stringify({title:title.value,body:body.value})});
+  alert(await res.text());
+}
+async function listContent(){
+  const res=await fetch(API+"/content.php");
+  content.textContent=await res.text();
+}
+</script>
+</body>
+</html>
